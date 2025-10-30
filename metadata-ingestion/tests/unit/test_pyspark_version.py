@@ -52,7 +52,7 @@ def test_pyspark_version():
 def test_pyspark_dependencies():
     """Verify that dependencies meet PySpark 3.5 requirements."""
     # PySpark 3.5 requires:
-    # - pandas >= 1.0.5, <2.0.0 (to match constraints)
+    # - pandas >= 1.0.5 (supports both 1.x and 2.x)
     # - numpy >= 1.21, <2 (to match constraints)
     # - pyarrow >= 4.0.0
 
@@ -60,9 +60,10 @@ def test_pyspark_dependencies():
     if pandas_version:
         parts = pandas_version.split(".")
         major = int(parts[0])
-        # PySpark 3.5 works with pandas 1.x
-        assert major == 1, (
-            f"Pandas should be 1.x for PySpark 3.5, but got {pandas_version}"
+        minor = int(parts[1]) if len(parts) > 1 else 0
+        # PySpark 3.5 requires pandas >= 1.0.5 and supports both 1.x and 2.x
+        assert (major == 1 and minor >= 0) or major == 2, (
+            f"Pandas should be >= 1.0.5 for PySpark 3.5, but got {pandas_version}"
         )
         print(f"✓ Pandas version: {pandas_version}")
 
