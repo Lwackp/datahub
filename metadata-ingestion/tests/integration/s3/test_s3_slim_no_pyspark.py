@@ -150,7 +150,7 @@ class TestS3SlimNoPySpark:
         assert "acryl-datahub[data-lake-profiling]" in error_msg
 
     @requires_no_pyspark
-    def test_s3_source_works_without_profiling(self, tmp_path: Path):
+    def test_s3_source_works_without_profiling(self, tmp_path: Path) -> None:
         """Verify S3 source can run ingestion without profiling."""
         from datahub.ingestion.api.common import PipelineContext
         from datahub.ingestion.source.s3.source import S3Source
