@@ -18,10 +18,12 @@ if TYPE_CHECKING:
     import pyspark.sql.types
 
     # Type aliases to make mypy happy when these are used as type annotations
+    # These are exported for use in consuming files (profiling.py, source.py, etc.)
     # Note: We don't create a pyspark type alias since it's a module variable at runtime
     SparkSessionType = pyspark.sql.session.SparkSession
     DataFrameType = pyspark.sql.dataframe.DataFrame
     AnalysisRunBuilderType = pydeequ.analyzers.AnalysisRunBuilder
+    AnalyzerContextType = pydeequ.analyzers.AnalyzerContext
     PandasDataFrameType = pandas.DataFrame
 
 __all__ = [
@@ -32,7 +34,7 @@ __all__ = [
     "require_pyspark",
     # PySpark module
     "pyspark",
-    # PySpark classes
+    # PySpark classes (runtime - can be None)
     "SparkConf",
     "SparkSession",
     "DataFrame",
@@ -68,6 +70,12 @@ __all__ = [
     "StandardDeviation",
     # Pandas
     "PandasDataFrame",
+    # Type aliases (TYPE_CHECKING only - for proper type hints in consuming code)
+    "SparkSessionType",
+    "DataFrameType",
+    "AnalysisRunBuilderType",
+    "AnalyzerContextType",
+    "PandasDataFrameType",
 ]
 
 # Runtime detection for PySpark availability

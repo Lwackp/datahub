@@ -1,8 +1,10 @@
 import dataclasses
 import logging
-from typing import Any, List, Optional
+from typing import TYPE_CHECKING, Any, List, Optional
 
 from datahub.emitter.mce_builder import get_sys_time
+
+# Runtime imports - these can be None when PySpark is not available
 from datahub.ingestion.source.data_lake_common.pyspark_utils import (
     AnalysisRunner,
     AnalyzerContext,
@@ -30,6 +32,13 @@ from datahub.ingestion.source.data_lake_common.pyspark_utils import (
     isnan,
     when,
 )
+
+if TYPE_CHECKING:
+    # Type-checking only imports - these are the real types for mypy
+    from datahub.ingestion.source.data_lake_common.pyspark_utils import (
+        DataFrameType,
+        SparkSessionType,
+    )
 from datahub.ingestion.source.profiling.common import (
     Cardinality,
     convert_to_cardinality,
@@ -73,9 +82,9 @@ class _SingleColumnSpec:
 
 
 class _SingleTableProfiler:
-    spark: Any  # SparkSession type
-    dataframe: Any  # DataFrame type
-    analyzer: Any  # AnalysisRunBuilder type
+    spark: Any  # Runtime type is Any to handle None case
+    dataframe: Any  # Runtime type is Any to handle None case
+    analyzer: Any  # Runtime type is Any to handle None case
     column_specs: List[_SingleColumnSpec]
     row_count: int
     profiling_config: DataLakeProfilerConfig
@@ -87,15 +96,15 @@ class _SingleTableProfiler:
 
     def __init__(
         self,
-        dataframe: Any,  # DataFrame
-        spark: Any,  # SparkSession
+        dataframe: "DataFrameType",  # Use string quotes for forward reference
+        spark: "SparkSessionType",  # Use string quotes for forward reference
         profiling_config: DataLakeProfilerConfig,
         report: DataLakeSourceReport,
         file_path: str,
     ):
         self.spark = spark
         self.dataframe = dataframe
-        self.analyzer = AnalysisRunner(spark).onData(dataframe)  # type: ignore[misc,union-attr,attr-defined]
+        self.analyzer = AnalysisRunner(spark).onData(dataframe)  # type: ignore[misc]
         self.column_specs = []
         self.row_count = dataframe.count()  # type: ignore[misc,union-attr,attr-defined]
         self.profiling_config = profiling_config

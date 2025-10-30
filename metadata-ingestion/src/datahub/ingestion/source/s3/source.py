@@ -8,7 +8,7 @@ import re
 import time
 from datetime import datetime
 from pathlib import PurePath
-from typing import Any, Dict, Iterable, List, Optional, Tuple
+from typing import TYPE_CHECKING, Any, Dict, Iterable, List, Optional, Tuple
 
 import smart_open.compression as so_compression
 from smart_open import open as smart_open
@@ -50,12 +50,17 @@ from datahub.ingestion.source.data_lake_common.object_store import (
     create_object_store_adapter,
 )
 from datahub.ingestion.source.data_lake_common.path_spec import FolderTraversalMethod
+
+# Runtime imports - only import what we need at module level
 from datahub.ingestion.source.data_lake_common.pyspark_utils import (
-    DataFrame,
-    SparkConf,
-    SparkSession,
     require_pyspark,
 )
+
+if TYPE_CHECKING:
+    # Type-checking only imports - these are the real types for mypy
+    from datahub.ingestion.source.data_lake_common.pyspark_utils import (
+        DataFrameType,
+    )
 from datahub.ingestion.source.s3.config import DataLakeSourceConfig, PathSpec
 from datahub.ingestion.source.s3.report import DataLakeSourceReport
 from datahub.ingestion.source.schema_inference import avro, csv_tsv, json, parquet
@@ -289,6 +294,12 @@ class S3Source(StatefulIngestionSourceBase):
     def init_spark(self):
         require_pyspark("S3 profiling")
 
+        # Import PySpark at runtime - only runs when profiling is enabled
+        from datahub.ingestion.source.data_lake_common.pyspark_utils import (
+            SparkConf,
+            SparkSession,
+        )
+
         os.environ.setdefault("SPARK_VERSION", "3.5")
         spark_version = os.environ["SPARK_VERSION"]
 
@@ -296,7 +307,7 @@ class S3Source(StatefulIngestionSourceBase):
         # Deequ fails if Spark is not available which is not needed for non profiling use cases
         import pydeequ
 
-        conf = SparkConf()  # type: ignore[misc,arg-type]
+        conf = SparkConf()  # type: ignore[misc]
         conf.set(
             "spark.jars.packages",
             ",".join(
@@ -370,7 +381,7 @@ class S3Source(StatefulIngestionSourceBase):
         if self.source_config.spark_config:
             for key, value in self.source_config.spark_config.items():
                 conf.set(key, value)
-        self.spark = SparkSession.builder.config(conf=conf).getOrCreate()
+        self.spark = SparkSession.builder.config(conf=conf).getOrCreate()  # type: ignore[union-attr]
 
     @classmethod
     def create(cls, config_dict, ctx):
@@ -378,7 +389,7 @@ class S3Source(StatefulIngestionSourceBase):
 
         return cls(config, ctx)
 
-    def read_file_spark(self, file: str, ext: str) -> Optional[DataFrame]:  # type: ignore[valid-type]
+    def read_file_spark(self, file: str, ext: str) -> Optional["DataFrameType"]:  # type: ignore[name-defined]
         require_pyspark("S3 file profiling")
 
         logger.debug(f"Opening file {file} for profiling in spark")
