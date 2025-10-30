@@ -1,5 +1,5 @@
 {
-  "generated_at": "2025-10-23T14:26:01.879155+00:00",
+  "generated_at": "2025-10-30T16:03:32.724279+00:00",
   "generated_by": "metadata-ingestion/scripts/capability_summary.py",
   "plugin_details": {
     "abs": {
@@ -2775,7 +2775,7 @@
       "classname": "datahub.ingestion.source.s3.source.S3Source",
       "platform_id": "s3",
       "platform_name": "S3 / Local Files",
-      "support_status": "CERTIFIED"
+      "support_status": "INCUBATING"
     },
     "sac": {
       "capabilities": [
