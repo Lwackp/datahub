@@ -4,7 +4,9 @@ from unittest.mock import Mock
 
 import pytest
 
-from datahub.ingestion.source.data_lake_common.pyspark_utils import is_pyspark_available
+from datahub.ingestion.source.data_lake_common.pyspark_utils import (  # type: ignore[import-not-found]
+    is_pyspark_available,
+)
 from datahub.ingestion.source.unity.usage import UnityCatalogUsageExtractor
 
 

@@ -9,7 +9,7 @@ from datahub.ingestion.source.abs.profiling import (
     _SingleTableProfiler,
     null_str,
 )
-from datahub.ingestion.source.data_lake_common.pyspark_utils import (
+from datahub.ingestion.source.data_lake_common.pyspark_utils import (  # type: ignore[import-not-found]
     is_profiling_enabled,
 )
 from datahub.ingestion.source.profiling.common import Cardinality
@@ -106,23 +106,24 @@ class TestSingleTableProfiler:
         df.count.return_value = row_count
 
         if column_types is None:
-            column_types = {col: StringType() for col in columns}
+            column_types = {column: StringType() for column in columns}
 
         mock_fields = []
-        for col in columns:
+        for column in columns:
             field = MagicMock()
-            field.name = col
-            field.dataType = column_types[col]
+            field.name = column
+            field.dataType = column_types[column]
             mock_fields.append(field)
 
         df.schema.fields = mock_fields
 
         # Mock RDD for sampling
         df.rdd.take.return_value = [
-            {col: f"value_{i}" for col in columns} for i in range(min(row_count, 20))
+            {column: f"value_{i}" for column in columns}
+            for i in range(min(row_count, 20))
         ]
         df.rdd.takeSample.return_value = [
-            {col: f"value_{i}" for col in columns} for i in range(20)
+            {column: f"value_{i}" for column in columns} for i in range(20)
         ]
 
         return df
@@ -284,7 +285,7 @@ class TestSingleTableProfiler:
             )
 
             assert len(profiler.columns_to_profile) == 5
-            assert report.num_files_dropped == 1
+            assert report.number_of_files_filtered == 1
 
     def test_init_with_sample_values(self):
         """Test initialization with include_field_sample_values enabled."""
@@ -822,6 +823,7 @@ class TestSingleTableProfiler:
 
             profiler.extract_table_profiles(mock_analysis_df)
 
+            assert profiler.profile.fieldProfiles is not None
             assert len(profiler.profile.fieldProfiles) == 1
             assert profiler.profile.fieldProfiles[0].min == "1"
             assert profiler.profile.fieldProfiles[0].max == "100"
@@ -896,6 +898,7 @@ class TestSingleTableProfiler:
 
             profiler.extract_table_profiles(mock_analysis_df)
 
+            assert profiler.profile.fieldProfiles is not None
             assert len(profiler.profile.fieldProfiles) == 1
             assert profiler.profile.fieldProfiles[0].quantiles is not None
             assert len(profiler.profile.fieldProfiles[0].quantiles) == 5

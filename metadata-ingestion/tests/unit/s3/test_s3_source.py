@@ -13,7 +13,7 @@ from datahub.ingestion.api.common import PipelineContext
 from datahub.ingestion.api.workunit import MetadataWorkUnit
 from datahub.ingestion.source.data_lake_common.data_lake_utils import ContainerWUCreator
 from datahub.ingestion.source.data_lake_common.path_spec import PathSpec
-from datahub.ingestion.source.data_lake_common.pyspark_utils import (
+from datahub.ingestion.source.data_lake_common.pyspark_utils import (  # type: ignore[import-not-found]
     is_profiling_enabled,
 )
 from datahub.ingestion.source.s3.source import (

@@ -2,7 +2,9 @@
 
 import pytest
 
-from datahub.ingestion.source.data_lake_common.pyspark_utils import is_profiling_enabled
+from datahub.ingestion.source.data_lake_common.pyspark_utils import (  # type: ignore[import-not-found]
+    is_profiling_enabled,
+)
 from datahub.ingestion.source.s3.config import DataLakeSourceConfig
 
 
