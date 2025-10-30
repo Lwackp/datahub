@@ -13,6 +13,9 @@ from datahub.ingestion.api.common import PipelineContext
 from datahub.ingestion.api.workunit import MetadataWorkUnit
 from datahub.ingestion.source.data_lake_common.data_lake_utils import ContainerWUCreator
 from datahub.ingestion.source.data_lake_common.path_spec import PathSpec
+from datahub.ingestion.source.data_lake_common.pyspark_utils import (
+    is_profiling_enabled,
+)
 from datahub.ingestion.source.s3.source import (
     Folder,
     S3Source,
@@ -662,3 +665,105 @@ class TestResolveTemplatedFolders:
         # assert
         expected = ["s3://my-bucket/data/", "s3://my-bucket-1/data/"]
         assert result == expected
+
+
+class TestS3SourcePySparkDependency:
+    """Tests for S3Source PySpark dependency handling."""
+
+    def test_init_spark_without_pyspark_raises_error(self):
+        """Test that init_spark raises RuntimeError when PySpark is not available."""
+        if is_profiling_enabled():
+            pytest.skip("PySpark is available, skipping test")
+
+        config_dict = {
+            "path_specs": [
+                {
+                    "include": "s3://test-bucket/data/*.csv",
+                }
+            ],
+            "profiling": {"enabled": True},
+        }
+
+        ctx = PipelineContext(run_id="test-s3-pyspark")
+        source = S3Source.create(config_dict, ctx)
+
+        # init_spark should raise RuntimeError without PySpark
+        with pytest.raises(RuntimeError) as exc_info:
+            source.init_spark()
+
+        error_msg = str(exc_info.value)
+        assert "PySpark is not installed" in error_msg
+        assert "S3 profiling" in error_msg
+
+    def test_read_file_spark_without_pyspark_raises_error(self):
+        """Test that read_file_spark raises RuntimeError when PySpark is not available."""
+        if is_profiling_enabled():
+            pytest.skip("PySpark is available, skipping test")
+
+        config_dict = {
+            "path_specs": [
+                {
+                    "include": "s3://test-bucket/data/*.csv",
+                }
+            ],
+            "profiling": {"enabled": False},  # Don't init spark automatically
+        }
+
+        ctx = PipelineContext(run_id="test-s3-pyspark")
+        source = S3Source.create(config_dict, ctx)
+
+        # read_file_spark should raise RuntimeError without PySpark
+        with pytest.raises(RuntimeError) as exc_info:
+            source.read_file_spark("s3://test-bucket/data/test.csv", "csv")
+
+        error_msg = str(exc_info.value)
+        assert "PySpark is not installed" in error_msg
+        assert "S3 file profiling" in error_msg
+
+    @pytest.mark.skipif(
+        not is_profiling_enabled(),
+        reason="PySpark not available, skipping test",
+    )
+    def test_read_file_spark_avro_exception_handling(self):
+        """Test that read_file_spark handles exceptions for avro files gracefully."""
+        config_dict = {
+            "path_specs": [
+                {
+                    "include": "s3://test-bucket/data/*.avro",
+                }
+            ],
+            "profiling": {"enabled": True},
+        }
+
+        ctx = PipelineContext(run_id="test-s3-avro")
+        source = S3Source.create(config_dict, ctx)
+
+        # Try reading a non-existent avro file
+        result = source.read_file_spark(
+            "s3://non-existent-bucket/data/test.avro", "avro"
+        )
+
+        # Should return None and log a warning instead of raising
+        assert result is None
+        assert source.report.warnings is not None
+
+    @pytest.mark.skipif(
+        not is_profiling_enabled(),
+        reason="PySpark not available, skipping test",
+    )
+    def test_init_spark_with_pyspark_succeeds(self):
+        """Test that init_spark succeeds when PySpark is available."""
+        config_dict = {
+            "path_specs": [
+                {
+                    "include": "s3://test-bucket/data/*.csv",
+                }
+            ],
+            "profiling": {"enabled": True},
+        }
+
+        ctx = PipelineContext(run_id="test-s3-pyspark-success")
+        source = S3Source.create(config_dict, ctx)
+
+        # Should have initialized spark without error
+        assert source.spark is not None

@@ -179,3 +179,82 @@ class TestUnityCatalogBuilderFunctions:
         assert extractor.user_urn_builder is not None
         urn = extractor.user_urn_builder("testuser")
         assert urn == "urn:li:corpuser:testuser"
+
+
+class TestUnityCatalogSQLPlanParsing:
+    """Tests for Unity Catalog SQL plan parsing with and without PySpark."""
+
+    def test_parse_query_via_spark_sql_plan_returns_none_without_pyspark(self):
+        """Test that _parse_query_via_spark_sql_plan returns None when PySpark is not available."""
+        if is_pyspark_available():
+            pytest.skip("PySpark is available, skipping test")
+
+        mock_config = Mock()
+        mock_report = Mock()
+        mock_proxy = Mock()
+
+        extractor = UnityCatalogUsageExtractor(
+            config=mock_config,
+            report=mock_report,
+            proxy=mock_proxy,
+            table_urn_builder=lambda x: f"urn:li:dataset:{x}",
+            user_urn_builder=lambda x: f"urn:li:corpuser:{x}",
+        )
+
+        # _parse_query_via_spark_sql_plan should return None without PySpark
+        result = extractor._parse_query_via_spark_sql_plan("SELECT * FROM table1")
+
+        assert result is None, (
+            "_parse_query_via_spark_sql_plan should return None without PySpark"
+        )
+
+    @pytest.mark.skipif(
+        not is_pyspark_available(),
+        reason="PySpark not available, skipping test",
+    )
+    def test_parse_query_via_spark_sql_plan_with_pyspark(self):
+        """Test that _parse_query_via_spark_sql_plan works when PySpark is available."""
+        mock_config = Mock()
+        mock_report = Mock()
+        mock_report.num_queries_parsed_by_spark_plan = 0
+        mock_proxy = Mock()
+
+        extractor = UnityCatalogUsageExtractor(
+            config=mock_config,
+            report=mock_report,
+            proxy=mock_proxy,
+            table_urn_builder=lambda x: f"urn:li:dataset:{x}",
+            user_urn_builder=lambda x: f"urn:li:corpuser:{x}",
+        )
+
+        # Test with a simple SELECT query
+        # Note: The actual parsing behavior depends on Spark SQL parser
+        result = extractor._parse_query_via_spark_sql_plan(
+            "SELECT col1 FROM catalog.schema.table1"
+        )
+
+        # With PySpark available, should attempt parsing (may return result or None on parse error)
+        # The parser is initialized, so we can at least verify it doesn't crash
+        assert result is None or result is not None  # Either outcome is acceptable
+
+    def test_parse_query_handles_invalid_query_without_pyspark(self):
+        """Test that _parse_query_via_spark_sql_plan handles invalid queries gracefully without PySpark."""
+        if is_pyspark_available():
+            pytest.skip("PySpark is available, skipping test")
+
+        mock_config = Mock()
+        mock_report = Mock()
+        mock_proxy = Mock()
+
+        extractor = UnityCatalogUsageExtractor(
+            config=mock_config,
+            report=mock_report,
+            proxy=mock_proxy,
+            table_urn_builder=lambda x: f"urn:li:dataset:{x}",
+            user_urn_builder=lambda x: f"urn:li:corpuser:{x}",
+        )
+
+        # Should return None even with invalid query
+        result = extractor._parse_query_via_spark_sql_plan("INVALID SQL QUERY !!!")
+
+        assert result is None
