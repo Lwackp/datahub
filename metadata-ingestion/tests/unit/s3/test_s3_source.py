@@ -668,57 +668,11 @@ class TestResolveTemplatedFolders:
 
 
 class TestS3SourcePySparkDependency:
-    """Tests for S3Source PySpark dependency handling."""
+    """Tests for S3Source PySpark dependency handling.
 
-    def test_init_spark_without_pyspark_raises_error(self):
-        """Test that init_spark raises RuntimeError when PySpark is not available."""
-        if is_profiling_enabled():
-            pytest.skip("PySpark is available, skipping test")
-
-        config_dict = {
-            "path_specs": [
-                {
-                    "include": "s3://test-bucket/data/*.csv",
-                }
-            ],
-            "profiling": {"enabled": True},
-        }
-
-        ctx = PipelineContext(run_id="test-s3-pyspark")
-        source = S3Source.create(config_dict, ctx)
-
-        # init_spark should raise RuntimeError without PySpark
-        with pytest.raises(RuntimeError) as exc_info:
-            source.init_spark()
-
-        error_msg = str(exc_info.value)
-        assert "PySpark is not installed" in error_msg
-        assert "S3 profiling" in error_msg
-
-    def test_read_file_spark_without_pyspark_raises_error(self):
-        """Test that read_file_spark raises RuntimeError when PySpark is not available."""
-        if is_profiling_enabled():
-            pytest.skip("PySpark is available, skipping test")
-
-        config_dict = {
-            "path_specs": [
-                {
-                    "include": "s3://test-bucket/data/*.csv",
-                }
-            ],
-            "profiling": {"enabled": False},  # Don't init spark automatically
-        }
-
-        ctx = PipelineContext(run_id="test-s3-pyspark")
-        source = S3Source.create(config_dict, ctx)
-
-        # read_file_spark should raise RuntimeError without PySpark
-        with pytest.raises(RuntimeError) as exc_info:
-            source.read_file_spark("s3://test-bucket/data/test.csv", "csv")
-
-        error_msg = str(exc_info.value)
-        assert "PySpark is not installed" in error_msg
-        assert "S3 file profiling" in error_msg
+    Note: Tests for behavior WITHOUT PySpark are in integration/s3/test_s3_slim_no_pyspark.py
+    since they require a clean environment without PySpark installed.
+    """
 
     @pytest.mark.skipif(
         not is_profiling_enabled(),
