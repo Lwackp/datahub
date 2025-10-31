@@ -23,7 +23,7 @@ from datahub.ingestion.source.data_lake_common.pyspark_utils import (  # type: i
 class TestABSProfilingCoverage:
     """Integration tests to cover all profiling code paths with different data types."""
 
-    def test_profiling_with_numeric_types(self, tmp_path: Path):
+    def test_profiling_with_numeric_types(self, tmp_path: Path) -> None:
         """Test profiling with various numeric column types (int, float, double).
 
         This covers:
@@ -100,7 +100,7 @@ class TestABSProfilingCoverage:
         ]
         assert len(profile_workunits) > 0
 
-    def test_profiling_with_string_types(self, tmp_path: Path):
+    def test_profiling_with_string_types(self, tmp_path: Path) -> None:
         """Test profiling with string column types.
 
         This covers:
@@ -146,7 +146,7 @@ class TestABSProfilingCoverage:
         ]
         assert len(profile_workunits) > 0
 
-    def test_profiling_with_date_timestamp_types(self, tmp_path: Path):
+    def test_profiling_with_date_timestamp_types(self, tmp_path: Path) -> None:
         """Test profiling with date and timestamp column types.
 
         This covers:
@@ -187,7 +187,7 @@ class TestABSProfilingCoverage:
 
         assert len(workunits) > 0
 
-    def test_profiling_with_null_values(self, tmp_path: Path):
+    def test_profiling_with_null_values(self, tmp_path: Path) -> None:
         """Test profiling with null values in numeric and non-numeric columns.
 
         This covers:
@@ -237,7 +237,7 @@ class TestABSProfilingCoverage:
 
         assert len(workunits) > 0
 
-    def test_profiling_with_sample_values(self, tmp_path: Path):
+    def test_profiling_with_sample_values(self, tmp_path: Path) -> None:
         """Test profiling with sample values enabled.
 
         This covers:
@@ -286,7 +286,7 @@ class TestABSProfilingCoverage:
 
         assert len(workunits) > 0
 
-    def test_profiling_with_high_cardinality(self, tmp_path: Path):
+    def test_profiling_with_high_cardinality(self, tmp_path: Path) -> None:
         """Test profiling with high cardinality columns (MANY/VERY_MANY).
 
         This covers:
@@ -329,7 +329,7 @@ class TestABSProfilingCoverage:
 
         assert len(workunits) > 0
 
-    def test_profiling_with_low_cardinality(self, tmp_path: Path):
+    def test_profiling_with_low_cardinality(self, tmp_path: Path) -> None:
         """Test profiling with low cardinality columns (ONE/TWO/VERY_FEW/FEW).
 
         This covers:
@@ -374,7 +374,7 @@ class TestABSProfilingCoverage:
 
         assert len(workunits) > 0
 
-    def test_profiling_with_column_filtering(self, tmp_path: Path):
+    def test_profiling_with_column_filtering(self, tmp_path: Path) -> None:
         """Test profiling with allow/deny patterns for columns.
 
         This covers:
@@ -416,7 +416,7 @@ class TestABSProfilingCoverage:
 
         assert len(workunits) > 0
 
-    def test_profiling_with_max_fields_limit(self, tmp_path: Path):
+    def test_profiling_with_max_fields_limit(self, tmp_path: Path) -> None:
         """Test profiling with max_number_of_fields_to_profile limit.
 
         This covers:
@@ -451,7 +451,7 @@ class TestABSProfilingCoverage:
         assert len(workunits) > 0
         assert source.report.number_of_files_filtered > 0
 
-    def test_profiling_with_table_level_only(self, tmp_path: Path):
+    def test_profiling_with_table_level_only(self, tmp_path: Path) -> None:
         """Test profiling with profile_table_level_only enabled.
 
         This covers:
@@ -488,7 +488,9 @@ class TestABSProfilingCoverage:
 
         assert len(workunits) > 0
 
-    def test_profiling_extract_table_profiles_with_quantiles(self, tmp_path: Path):
+    def test_profiling_extract_table_profiles_with_quantiles(
+        self, tmp_path: Path
+    ) -> None:
         """Test extract_table_profiles with quantile data.
 
         This covers:
@@ -525,7 +527,7 @@ class TestABSProfilingCoverage:
 
         assert len(workunits) > 0
 
-    def test_profiling_extract_with_histogram_distinct(self, tmp_path: Path):
+    def test_profiling_extract_with_histogram_distinct(self, tmp_path: Path) -> None:
         """Test extract_table_profiles with histogram for distinct values.
 
         This covers:
@@ -562,7 +564,7 @@ class TestABSProfilingCoverage:
 
         assert len(workunits) > 0
 
-    def test_profiling_extract_with_histogram_continuous(self, tmp_path: Path):
+    def test_profiling_extract_with_histogram_continuous(self, tmp_path: Path) -> None:
         """Test extract_table_profiles with histogram for continuous data.
 
         This covers:
@@ -599,7 +601,7 @@ class TestABSProfilingCoverage:
 
         assert len(workunits) > 0
 
-    def test_profiling_with_all_options_enabled(self, tmp_path: Path):
+    def test_profiling_with_all_options_enabled(self, tmp_path: Path) -> None:
         """Test profiling with all configuration options enabled.
 
         This is a comprehensive test that exercises all code paths to ensure
@@ -658,7 +660,7 @@ class TestABSProfilingCoverage:
         ]
         assert len(profile_workunits) > 0
 
-    def test_profiling_with_zero_row_count(self, tmp_path: Path):
+    def test_profiling_with_zero_row_count(self, tmp_path: Path) -> None:
         """Test profiling with empty dataset (row_count = 0).
 
         This covers:
