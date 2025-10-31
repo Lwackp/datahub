@@ -106,7 +106,7 @@ class TestSingleTableProfiler:
         df.count.return_value = row_count
 
         if column_types is None:
-            column_types = {column: StringType() for column in columns}
+            column_types = {column: StringType() for column in columns}  # type: ignore[misc]
 
         mock_fields = []
         for column in columns:
@@ -186,9 +186,9 @@ class TestSingleTableProfiler:
         df = self._create_mock_dataframe(
             ["col1", "col2", "sensitive_data"],
             column_types={
-                "col1": StringType(),
-                "col2": StringType(),
-                "sensitive_data": StringType(),
+                "col1": StringType(),  # type: ignore[misc]
+                "col2": StringType(),  # type: ignore[misc]
+                "sensitive_data": StringType(),  # type: ignore[misc]
             },
         )
         spark = self._create_mock_spark()
@@ -245,7 +245,7 @@ class TestSingleTableProfiler:
         columns = [f"col{i}" for i in range(10)]
         df = self._create_mock_dataframe(
             columns,
-            column_types={col: StringType() for col in columns},
+            column_types={col: StringType() for col in columns},  # type: ignore[misc]
         )
         spark = self._create_mock_spark()
 
@@ -297,7 +297,7 @@ class TestSingleTableProfiler:
         df = self._create_mock_dataframe(
             ["col1"],
             row_count=5,
-            column_types={"col1": StringType()},
+            column_types={"col1": StringType()},  # type: ignore[misc]
         )
         spark = self._create_mock_spark()
 
@@ -347,7 +347,7 @@ class TestSingleTableProfiler:
 
         df = self._create_mock_dataframe(
             ["col1"],
-            column_types={"col1": IntegerType()},
+            column_types={"col1": IntegerType()},  # type: ignore[misc]
         )
         spark = self._create_mock_spark()
 
@@ -417,7 +417,7 @@ class TestSingleTableProfiler:
 
         df = self._create_mock_dataframe(
             ["col1"],
-            column_types={"col1": IntegerType()},
+            column_types={"col1": IntegerType()},  # type: ignore[misc]
         )
         spark = self._create_mock_spark()
 
@@ -487,7 +487,7 @@ class TestSingleTableProfiler:
 
         df = self._create_mock_dataframe(
             ["col1"],
-            column_types={"col1": IntegerType()},
+            column_types={"col1": IntegerType()},  # type: ignore[misc]
         )
         spark = self._create_mock_spark()
 
@@ -539,7 +539,7 @@ class TestSingleTableProfiler:
 
         df = self._create_mock_dataframe(
             ["col1"],
-            column_types={"col1": IntegerType()},
+            column_types={"col1": IntegerType()},  # type: ignore[misc]
         )
         spark = self._create_mock_spark()
 
@@ -597,7 +597,7 @@ class TestSingleTableProfiler:
 
         df = self._create_mock_dataframe(
             ["col1"],
-            column_types={"col1": IntegerType()},
+            column_types={"col1": IntegerType()},  # type: ignore[misc]
         )
         spark = self._create_mock_spark()
 
@@ -661,7 +661,7 @@ class TestSingleTableProfiler:
 
         df = self._create_mock_dataframe(
             ["col1"],
-            column_types={"col1": StringType()},
+            column_types={"col1": StringType()},  # type: ignore[misc]
         )
         spark = self._create_mock_spark()
 
@@ -717,7 +717,7 @@ class TestSingleTableProfiler:
 
         df = self._create_mock_dataframe(
             ["col1"],
-            column_types={"col1": DateType()},
+            column_types={"col1": DateType()},  # type: ignore[misc]
         )
         spark = self._create_mock_spark()
 
@@ -774,7 +774,7 @@ class TestSingleTableProfiler:
 
         df = self._create_mock_dataframe(
             ["col1"],
-            column_types={"col1": IntegerType()},
+            column_types={"col1": IntegerType()},  # type: ignore[misc]
         )
         spark = self._create_mock_spark()
 
@@ -837,7 +837,7 @@ class TestSingleTableProfiler:
 
         df = self._create_mock_dataframe(
             ["col1"],
-            column_types={"col1": IntegerType()},
+            column_types={"col1": IntegerType()},  # type: ignore[misc]
         )
         spark = self._create_mock_spark()
 
